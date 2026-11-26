@@ -2,7 +2,6 @@
    Live registry check-off.
 
    PASTE YOUR GOOGLE APPS SCRIPT URL BELOW. It ends in /exec.
-   Setup steps are in registry-setup.txt.
 
    Until you paste it, the page still works as a plain list: the
    "I'm buying this" buttons are hidden and nothing breaks.

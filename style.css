@@ -178,31 +178,6 @@ section { padding: 0 0 4.5rem; }
 
 /* ---------- Registry ---------- */
 
-.registry-list {
-  max-width: 620px;
-  margin: 0 auto;
-}
-
-.registry-item {
-  border-top: 1px solid var(--line);
-  padding: 2.25rem 0;
-  text-align: center;
-}
-
-.registry-item:last-child { border-bottom: 1px solid var(--line); }
-
-.registry-item h3 {
-  font-family: var(--script);
-  font-weight: 400;
-  font-size: 2rem;
-  margin: 0 0 0.5rem;
-}
-
-.registry-item p {
-  margin: 0 0 1.25rem;
-  color: var(--ganache-soft);
-}
-
 .link {
   display: inline-block;
   text-decoration: none;
@@ -293,7 +268,6 @@ section { padding: 0 0 4.5rem; }
   .hero-meta { grid-template-columns: 1fr; gap: 2rem; }
   .details { grid-template-columns: 1fr; gap: 2.5rem; }
   #countdown { gap: 0.4rem 1.25rem; }
-  .form-embed iframe { min-height: 1250px; }
   .site-nav { padding-top: 48px; background-size: 165px auto; }
   .site-footer::before { width: 155px; height: 45px; }
 }
@@ -366,27 +340,6 @@ section { padding: 0 0 4.5rem; }
   font-size: 0.95rem;
   letter-spacing: 0.04em;
   margin: 0 0 1.5rem;
-}
-
-/* ---------- RSVP form embed ---------- */
-
-.form-embed {
-  max-width: 680px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.form-embed iframe {
-  width: 100%;
-  min-height: 1130px;   /* tuned to the current form, see note below */
-  border: 1px solid var(--line);
-  background: #fff;
-}
-
-.form-fallback {
-  margin-top: 1.5rem;
-  font-size: 0.95rem;
-  color: var(--ganache-soft);
 }
 
 .lead {
