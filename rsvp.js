@@ -3,6 +3,11 @@
 
    Uses the SAME Google Apps Script URL as the registry. If you ever
    redeploy and the URL changes, update it here and in registry.js.
+
+   A lookup needs a full first and last name. The guest list cannot
+   be browsed by typing a surname or the first few letters of one,
+   and a household's saved answers only come back to someone who
+   knows the email address that household replied with.
    --------------------------------------------------------------- */
 
 var RSVP_API = 'https://script.google.com/macros/s/AKfycbyWycybuWzeJcI4qHDTA_q6ti5lpYczHswZC6DSnmbvrK0XEkorj_2Y4WVUS6ZFB5P-/exec';
@@ -24,6 +29,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var doneStep   = document.getElementById('rsvp-done');
   var doneMsg    = document.getElementById('rsvp-done-msg');
 
+  var prevBox    = document.getElementById('rsvp-prev');
+  var prevEmail  = document.getElementById('rsvp-prev-email');
+  var prevLoad   = document.getElementById('rsvp-prev-load');
+  var prevMsg    = document.getElementById('rsvp-prev-msg');
+
   var current = null;
   var wasUpdate = false;
   var submitBtn = rsvpForm.querySelector('.btn-primary');
@@ -38,9 +48,12 @@ document.addEventListener('DOMContentLoaded', function () {
     current = null;
     findMsg.textContent = '';
     formMsg.textContent = '';
+    prevMsg.textContent = '';
     nameInput.value = '';
     emailInput.value = '';
     noteInput.value = '';
+    prevEmail.value = '';
+    prevBox.hidden = true;
     wasUpdate = false;
     // The submit button is disabled while a reply is sending and only
     // re-enabled if the send fails, so clear it here too. Otherwise the
@@ -59,8 +72,11 @@ document.addEventListener('DOMContentLoaded', function () {
   findForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var q = nameInput.value.trim();
-    if (q.length < 2) {
-      findMsg.textContent = 'Please type a little more of your name.';
+
+    // Both names are required. One word never matches anything, so say
+    // that here rather than sending a lookup that cannot succeed.
+    if (q.split(/\s+/).filter(Boolean).length < 2) {
+      findMsg.textContent = 'Please type your first and last name, the way it appears on your invitation.';
       return;
     }
 
@@ -72,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var matches = (data && data.matches) || [];
 
         if (!matches.length) {
-          findMsg.textContent = 'We couldn’t find that name. Try the last name exactly as it appears on your invitation, or text us and we’ll help.';
+          findMsg.textContent = 'We couldn’t find that name. Try the first and last name exactly as they appear on your invitation, or text us and we’ll help.';
           return;
         }
         if (matches.length === 1) {
@@ -138,35 +154,20 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     formMsg.textContent = '';
+    prevMsg.textContent = '';
+    prevEmail.value = '';
+    emailInput.value = '';
+    noteInput.value = '';
 
-    // If the sheet already holds a reply for this household, fill it back in so
-    // they can change it instead of starting over. This works from any device,
-    // because the answer comes from the sheet, not from this browser.
-    var prev = (match && match.previous) || null;
-    var rows = peopleBox.querySelectorAll('.person');
-    var hasPrev = !!(prev && prev.people && prev.people.length === rows.length);
-
-    if (hasPrev) {
-      prev.people.forEach(function (saved, i) {
-        var row = rows[i];
-        var radio = row.querySelector('input[value="' + (saved.attending ? 'yes' : 'no') + '"]');
-        if (radio) {
-          radio.checked = true;
-          radio.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        // A plus-one was saved as "Guest: Their Name"; put the name back.
-        if (row.getAttribute('data-guest')) {
-          var m = /^guest:\s*(.+)$/i.exec(String(saved.name || ''));
-          var box = row.querySelector('.person-guest input');
-          if (m && box) box.value = m[1];
-        }
-      });
-      if (prev.email) emailInput.value = prev.email;
-      if (prev.note)  noteInput.value  = prev.note;
-    }
+    // The sheet may already hold a reply for this household, but the
+    // answers are not sent to the browser with the lookup. Knowing a
+    // family's names is not enough to see what they said, so offer to
+    // load it for whoever knows the email they replied with.
+    var hasPrev = !!(match && match.hasPrevious);
+    prevBox.hidden = !hasPrev;
 
     householdEl.textContent = hasPrev
-      ? 'Welcome back. Here is the reply we have for you. Change anything you need to and send it again.'
+      ? 'Welcome back. We already have a reply for your household.'
       : 'Welcome. Please let us know who can make it.';
 
     submitBtn.textContent = hasPrev ? 'Update our RSVP' : 'Send our RSVP';
@@ -174,6 +175,64 @@ document.addEventListener('DOMContentLoaded', function () {
 
     show(rsvpForm);
   }
+
+  // ---- Step 2b: load this household's own saved answers ----
+  function applyPrevious(prev) {
+    var rows = peopleBox.querySelectorAll('.person');
+
+    prev.people.forEach(function (saved, i) {
+      var row = rows[i];
+      if (!row) return;
+
+      var radio = row.querySelector('input[value="' + (saved.attending ? 'yes' : 'no') + '"]');
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      // A plus-one was saved as "Guest: Their Name"; put the name back.
+      if (row.getAttribute('data-guest')) {
+        var m = /^guest:\s*(.+)$/i.exec(String(saved.name || ''));
+        var box = row.querySelector('.person-guest input');
+        if (m && box) box.value = m[1];
+      }
+    });
+
+    if (prev.email) emailInput.value = prev.email;
+    if (prev.note)  noteInput.value  = prev.note;
+  }
+
+  prevLoad.addEventListener('click', function () {
+    if (!current) return;
+
+    var addr = prevEmail.value.trim();
+    if (!addr) {
+      prevMsg.textContent = 'Please type the email address you replied with.';
+      return;
+    }
+
+    prevMsg.textContent = 'Checking…';
+
+    fetch(RSVP_API +
+          '?action=reply&household=' + encodeURIComponent(current.household) +
+          '&email=' + encodeURIComponent(addr))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var prev = (data && data.previous) || null;
+        var count = peopleBox.querySelectorAll('.person').length;
+
+        if (!prev || !prev.people || prev.people.length !== count) {
+          prevMsg.textContent = 'That isn’t the email we have for your household. You can fill the form in again instead and we’ll replace your old reply.';
+          return;
+        }
+
+        applyPrevious(prev);
+        prevMsg.textContent = 'Here is your reply. Change anything you need to and send it again.';
+      })
+      .catch(function () {
+        prevMsg.textContent = 'We couldn’t load it. Please fill the form in again instead and we’ll replace your old reply.';
+      });
+  });
 
   // ---- Step 3: submit ----
   rsvpForm.addEventListener('submit', function (e) {

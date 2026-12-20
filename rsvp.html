@@ -19,7 +19,7 @@
 <title>RSVP | Jack &amp; Jill</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 
@@ -57,9 +57,9 @@
 
       <!-- STEP 1: find your invitation -->
       <form class="rsvp-step" id="rsvp-find">
-        <label class="field-label" for="rsvp-name">Your last name</label>
-        <input class="field" type="text" id="rsvp-name" autocomplete="family-name"
-               placeholder="As it appears on your invitation" required>
+        <label class="field-label" for="rsvp-name">Your full name</label>
+        <input class="field" type="text" id="rsvp-name" autocomplete="name"
+               placeholder="First and last name, as on your invitation" required>
         <button class="btn-primary" type="submit">Find my invitation</button>
         <p class="rsvp-msg" id="rsvp-find-msg"></p>
       </form>
@@ -74,6 +74,24 @@
       <!-- STEP 2: who is coming -->
       <form class="rsvp-step" id="rsvp-form" hidden>
         <p class="rsvp-prompt" id="rsvp-household"></p>
+
+        <!--
+          Shown only when this household has already replied. Their
+          answers are not sent to the browser with the lookup, so
+          knowing the family name is not enough to see them.
+        -->
+        <div class="rsvp-prev" id="rsvp-prev" hidden>
+          <p class="rsvp-prev-text">
+            To see what you sent us, enter the email address you replied with.
+            You can also just fill the form in again and we will replace it.
+          </p>
+          <div class="rsvp-prev-row">
+            <input class="field" type="email" id="rsvp-prev-email" autocomplete="email"
+                   placeholder="The email you replied with">
+            <button class="btn-quiet" type="button" id="rsvp-prev-load">Load my reply</button>
+          </div>
+          <p class="rsvp-msg" id="rsvp-prev-msg"></p>
+        </div>
 
         <div id="rsvp-people"></div>
 
@@ -111,6 +129,6 @@
 </footer>
 
 <script src="script.js?v=2"></script>
-<script src="rsvp.js?v=5"></script>
+<script src="rsvp.js?v=6"></script>
 </body>
 </html>
