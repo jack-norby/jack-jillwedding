@@ -42,6 +42,10 @@ document.addEventListener('DOMContentLoaded', function () {
     emailInput.value = '';
     noteInput.value = '';
     wasUpdate = false;
+    // The submit button is disabled while a reply is sending and only
+    // re-enabled if the send fails, so clear it here too. Otherwise the
+    // next household gets a dead button after a successful submission.
+    submitBtn.disabled = false;
     submitBtn.textContent = 'Send our RSVP';
     show(findForm);
     nameInput.focus();
