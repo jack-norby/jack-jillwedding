@@ -90,10 +90,13 @@ document.addEventListener('DOMContentLoaded', function () {
   // ---- Step 2: show that household's people ----
   function openHousehold(match) {
     current = match;
-    householdEl.textContent = 'Welcome, ' + match.household + '. Please let us know who can make it.';
+    householdEl.textContent = 'Welcome. Please let us know who can make it.';
 
     peopleBox.innerHTML = '';
     match.members.forEach(function (name, i) {
+      // A member listed as "Guest" is a plus-one, so ask who they are bringing.
+      var isGuest = /^guest\b/i.test(String(name).trim());
+
       var row = document.createElement('div');
       row.className = 'person';
       row.innerHTML =
@@ -101,9 +104,28 @@ document.addEventListener('DOMContentLoaded', function () {
         '<span class="person-choice">' +
           '<label><input type="radio" name="p' + i + '" value="yes" required> Joyfully accepts</label>' +
           '<label><input type="radio" name="p' + i + '" value="no"> Regretfully declines</label>' +
-        '</span>';
+        '</span>' +
+        (isGuest
+          ? '<span class="person-guest" hidden>' +
+              '<label class="field-label" for="guest' + i + '">Their name</label>' +
+              '<input class="field" type="text" id="guest' + i + '" autocomplete="off"' +
+              ' placeholder="Who are you bringing?">' +
+            '</span>'
+          : '');
       row.querySelector('.person-name').textContent = name;
       row.setAttribute('data-name', name);
+
+      if (isGuest) {
+        row.setAttribute('data-guest', '1');
+        var box = row.querySelector('.person-guest');
+        row.querySelectorAll('input[type="radio"]').forEach(function (radio) {
+          radio.addEventListener('change', function () {
+            box.hidden = radio.value !== 'yes';
+            if (!box.hidden) box.querySelector('input').focus();
+          });
+        });
+      }
+
       peopleBox.appendChild(row);
     });
 
@@ -118,14 +140,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var people = [];
     var missing = false;
+    var needGuestName = false;
     peopleBox.querySelectorAll('.person').forEach(function (row) {
       var picked = row.querySelector('input:checked');
       if (!picked) { missing = true; return; }
-      people.push({ name: row.getAttribute('data-name'), attending: picked.value === 'yes' });
+
+      var label = row.getAttribute('data-name');
+      if (row.getAttribute('data-guest') && picked.value === 'yes') {
+        var typed = row.querySelector('.person-guest input').value.trim();
+        if (!typed) { needGuestName = true; return; }
+        label = 'Guest: ' + typed;
+      }
+
+      people.push({ name: label, attending: picked.value === 'yes' });
     });
 
     if (missing) {
       formMsg.textContent = 'Please choose for everyone in your party.';
+      return;
+    }
+
+    if (needGuestName) {
+      formMsg.textContent = 'Please tell us the name of the guest you are bringing.';
       return;
     }
 

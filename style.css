@@ -742,3 +742,10 @@ summary:focus-visible,
   outline: 2px solid var(--ganache-soft);
   outline-offset: 3px;
 }
+
+
+/* ---------- Plus-one name ---------- */
+
+.person-guest { display: block; }
+.person-guest .field-label { margin-top: 1rem; }
+.person-guest .field { margin-bottom: 0.25rem; }
