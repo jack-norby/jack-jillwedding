@@ -25,6 +25,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var doneMsg    = document.getElementById('rsvp-done-msg');
 
   var current = null;
+  var wasUpdate = false;
+  var submitBtn = rsvpForm.querySelector('.btn-primary');
 
   function show(step) {
     [findForm, chooseStep, rsvpForm, doneStep].forEach(function (el) {
@@ -37,6 +39,10 @@ document.addEventListener('DOMContentLoaded', function () {
     findMsg.textContent = '';
     formMsg.textContent = '';
     nameInput.value = '';
+    emailInput.value = '';
+    noteInput.value = '';
+    wasUpdate = false;
+    submitBtn.textContent = 'Send our RSVP';
     show(findForm);
     nameInput.focus();
   }
@@ -90,8 +96,6 @@ document.addEventListener('DOMContentLoaded', function () {
   // ---- Step 2: show that household's people ----
   function openHousehold(match) {
     current = match;
-    householdEl.textContent = 'Welcome. Please let us know who can make it.';
-
     peopleBox.innerHTML = '';
     match.members.forEach(function (name, i) {
       // A member listed as "Guest" is a plus-one, so ask who they are bringing.
@@ -130,6 +134,40 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     formMsg.textContent = '';
+
+    // If the sheet already holds a reply for this household, fill it back in so
+    // they can change it instead of starting over. This works from any device,
+    // because the answer comes from the sheet, not from this browser.
+    var prev = (match && match.previous) || null;
+    var rows = peopleBox.querySelectorAll('.person');
+    var hasPrev = !!(prev && prev.people && prev.people.length === rows.length);
+
+    if (hasPrev) {
+      prev.people.forEach(function (saved, i) {
+        var row = rows[i];
+        var radio = row.querySelector('input[value="' + (saved.attending ? 'yes' : 'no') + '"]');
+        if (radio) {
+          radio.checked = true;
+          radio.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        // A plus-one was saved as "Guest: Their Name"; put the name back.
+        if (row.getAttribute('data-guest')) {
+          var m = /^guest:\s*(.+)$/i.exec(String(saved.name || ''));
+          var box = row.querySelector('.person-guest input');
+          if (m && box) box.value = m[1];
+        }
+      });
+      if (prev.email) emailInput.value = prev.email;
+      if (prev.note)  noteInput.value  = prev.note;
+    }
+
+    householdEl.textContent = hasPrev
+      ? 'Welcome back. Here is the reply we have for you. Change anything you need to and send it again.'
+      : 'Welcome. Please let us know who can make it.';
+
+    submitBtn.textContent = hasPrev ? 'Update our RSVP' : 'Send our RSVP';
+    wasUpdate = hasPrev;
+
     show(rsvpForm);
   }
 
@@ -182,14 +220,15 @@ document.addEventListener('DOMContentLoaded', function () {
       .then(function (data) {
         if (!data || !data.ok) throw new Error('save failed');
         var going = people.filter(function (p) { return p.attending; }).length;
+        var changed = wasUpdate ? 'We have updated your reply. ' : '';
         doneMsg.textContent = going
-          ? 'We have you down for ' + going + (going === 1 ? ' guest' : ' guests') + '. We can’t wait to celebrate with you.'
-          : 'We’re sorry you can’t make it, but thank you for letting us know. You’ll be missed.';
+          ? changed + 'We have you down for ' + going + (going === 1 ? ' guest' : ' guests') + '. We can’t wait to celebrate with you.'
+          : changed + 'We’re sorry you can’t make it, but thank you for letting us know. You’ll be missed.';
         show(doneStep);
       })
       .catch(function () {
         btn.disabled = false;
-        btn.textContent = 'Send our RSVP';
+        btn.textContent = wasUpdate ? 'Update our RSVP' : 'Send our RSVP';
         formMsg.textContent = 'That didn’t save. Please try again, or text us and we’ll take care of it.';
       });
   });
