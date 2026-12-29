@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Jack and Jillian//Wedding//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:jack-jillian-wedding-20270522@jack-norby.github.io
+DTSTAMP:20261229T000000Z
+DTSTART:20270522T180000Z
+DTEND:20270522T210000Z
+SUMMARY:Jack & Jillian's Wedding
+LOCATION:New Hope Church\, 25712 US-6\, Adel\, IA 50003
+DESCRIPTION:Ceremony at 1:00 PM\, coffee hour to follow\, charcuterie and 
+ cake reception at 2:30 PM. https://jack-norby.github.io/jack-jillwedding/
+URL:https://jack-norby.github.io/jack-jillwedding/
+END:VEVENT
+END:VCALENDAR

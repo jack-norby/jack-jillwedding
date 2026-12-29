@@ -516,7 +516,8 @@ textarea.field { text-align: left; resize: vertical; }
 .btn-primary[disabled] { opacity: 0.6; cursor: default; }
 
 .btn-quiet,
-.btn-choice {
+.btn-choice,
+.btn-ics {
   display: block;
   margin: 1rem auto 0;
   font-family: var(--serif);
@@ -532,7 +533,16 @@ textarea.field { text-align: left; resize: vertical; }
 }
 
 .btn-quiet:hover,
-.btn-choice:hover { color: var(--ganache); border-bottom-color: var(--ganache); }
+.btn-choice:hover,
+.btn-ics:hover { color: var(--ganache); border-bottom-color: var(--ganache); }
+
+/* It is a link rather than a button, so it needs the underline removed
+   and a width that hugs the text instead of filling the column. */
+.btn-ics {
+  width: max-content;
+  text-decoration: none;
+  margin-top: 2.5rem;
+}
 
 .btn-choice {
   font-size: 1.1rem;
