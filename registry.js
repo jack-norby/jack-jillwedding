@@ -42,6 +42,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
   showFunds();
 
+  // The numbers above come from the HTML so the bar is correct instantly
+  // and still works if the backend is unreachable. Then ask the sheet and
+  // redraw if it has something different. A failure here is deliberately
+  // ignored: the page keeps the figures it already drew.
+  if (REGISTRY_API) {
+    fetch(REGISTRY_API + '?action=fund')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) return;
+        document.querySelectorAll('.fund-meter[data-fund="honeymoon"]').forEach(function (m) {
+          m.setAttribute('data-goal', d.goal);
+          m.setAttribute('data-raised', d.raised);
+        });
+        showFunds();
+      })
+      .catch(function () {});
+  }
+
   // No backend configured yet: hide the buttons, leave a clean list.
   if (!REGISTRY_API) {
     document.querySelectorAll('.claim').forEach(function (b) { b.remove(); });
